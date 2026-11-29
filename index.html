@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Office Bet Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#121317);--card:light-dark(#fff,#1b1d23);--ink:light-dark(#16171b,#f1f0ec);--mute:light-dark(#5b5e66,#a3a6ae);--line:light-dark(#e3e1da,#2e3139);--soft:light-dark(#f1efe8,#24262d);--red:light-dark(#d93d22,#ff6a4d);--blue:light-dark(#1f5fd1,#7aa5ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Archivo,sans-serif;font-stretch:80%;margin:0 0 6px;text-wrap:balance}
+h2{font:800 22px/1.2 Archivo,sans-serif;font-stretch:85%;margin:0 0 12px}
+.sub{color:var(--mute);margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+button,.chip{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.primary{background:var(--red);border-color:var(--red);color:#fff;width:100%;font-size:17px}
+.ghost{background:none;border-color:transparent;color:var(--mute);padding:0 10px}
+input,select{font:16px Archivo,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.mkt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mhead h2{margin:0}.mhead select{width:auto;min-width:170px}
+.tot{color:var(--mute);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:12px;padding:14px;background:var(--soft);border:2px solid transparent;display:block}
+.tile:focus-visible{outline:3px solid var(--blue)}
+.tile.pick{border-color:currentColor}
+.tile .nm{font-weight:700;font-size:15px;color:var(--ink)}
+.tile .pool{font:800 clamp(34px,5vw,46px)/1 Archivo,sans-serif;font-stretch:72%;margin:8px 0 2px;color:var(--ink);white-space:nowrap}
+.tile .pays{font-weight:700;white-space:nowrap}
+.tile .meta{color:var(--mute);font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
+.tile.lost{opacity:.45}.tile .won{display:inline-block;font-size:13px;font-weight:700;background:currentColor;border-radius:6px;padding:0 8px;margin-left:6px}
+.tile .won b{color:#fff}
+.c0{color:var(--red)}.c1{color:var(--blue)}.c2{color:light-dark(#8a5a00,#e0b04a)}.c3{color:light-dark(#6a3fb5,#b49af0)}
+.grid2{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row .chip{flex:1 1 auto}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.picks{display:grid;gap:10px}.picks .g{font-size:13px;color:var(--mute);margin-bottom:-4px}
+.preview{font-size:15px;color:var(--mute);min-height:24px}.preview b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:6px}
+.empty{color:var(--mute);padding:20px 0}
+.net{display:grid;gap:8px}.net div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:var(--soft)}
+.pos{color:light-dark(#11743c,#5fd08e);font-weight:700}.neg{color:var(--red);font-weight:700}
+.newf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.newf .full{grid-column:1/-1}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.primary:disabled{opacity:.6;cursor:wait}
+.org{display:inline-block;font-size:13px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band" style="padding-bottom:8px">
+  <h1 id="title">Office Bet Board</h1>
+  <p class="sub">No money changes hands until the result is in. Then everyone pays Abe their bet, and Abe splits the whole pot among the winners in proportion to what they bet.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="newwrap"></div>
+</header>
+<main>
+  <section class="band" style="padding-top:16px"><div class="board" id="board"></div></section>
+  <section class="band" style="padding-top:0">
+    <div class="grid2">
+      <form class="slip" id="slip" autocomplete="off">
+        <h2>Place your bet</h2>
+        <div><label for="who">Your name</label><input id="who" list="names" placeholder="Your name"><datalist id="names"></datalist></div>
+        <div><label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" min="0.5" step="0.5" placeholder="$"><div class="row" id="presets" style="margin-top:8px"></div></div>
+        <div class="picks" id="picks"></div>
+        <div class="preview" id="preview"></div>
+        <p class="hint" style="margin:0">Nothing to pay now. When the result is in, everyone pays Abe their bet and Abe pays out the winners.</p>
+        <button class="primary" type="submit" id="slipbtn">Place bet</button>
+      </form>
+      <div>
+        <h2>Bets placed</h2>
+        <div id="ledger"></div>
+        <h2 style="margin-top:28px">Payouts</h2>
+        <div id="settle"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>{
+const API='https://script.google.com/macros/s/AKfycbw0kzR2VESj6cyGlYzabHnF7G84ayb4G0tSl0OB2MvMJaAEIcu6LhRCZwpY5bVFIuo/exec';
+const KEY=new URLSearchParams(location.search).get('admin')||'',ADMIN=!!KEY;
+let S={events:[]},loaded=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=n=>{n=Math.round(n*100)/100;return(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
+let cur=null,sel={m:null,o:null},showNew=false,confirmDel=false,busy=false,tt=null;
+const ev=()=>S.events.find(e=>e.id===cur)||S.events[0];
+const run=(fn,...a)=>fetch(API,{method:'POST',body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(d=>{if(!d.ok)throw new Error(d.error);return d.state});
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
+const errMsg=e=>String(e&&e.message||e).replace(/^Error:\s*/,'').replace(/^Exception:\s*/,'');
+function admin(action,p,ok){run('adminAction',KEY,action,p).then(s=>{S=s;render();if(ok)toast(ok)}).catch(e=>toast(errMsg(e)))}
+
+function pools(e,m){const p=m.opts.map(()=>0);e.bets.forEach(b=>{if(b.m===m.id&&p[b.o]!=null)p[b.o]+=b.amt});return p}
+function collects(e,b){const m=e.markets.find(x=>x.id===b.m);if(!m)return 0;const p=pools(e,m),t=p.reduce((a,c)=>a+c,0);return p[b.o]?b.amt*t/p[b.o]:0}
+
+function render(){
+  const e=ev();
+  $('tabs').innerHTML=(S.events.length>1||ADMIN?S.events.map(x=>'<button type="button" data-ev="'+esc(x.id)+'" class="'+(e&&x.id===e.id?'on':'')+'">'+esc(x.name)+'</button>').join(''):'')+(ADMIN?'<button type="button" id="addev" class="ghost">+ New event</button>'+(e?'<button type="button" id="delev" class="ghost">'+(confirmDel?'Tap again to delete this event':'Delete event')+'</button>':''):'');
+  $('newwrap').innerHTML=showNew?'<form class="newf" id="newf"><div class="full"><label for="nn">Event</label><input id="nn" placeholder="e.g. Will the launch ship on Friday?" required></div><div><label for="q1">Question</label><input id="q1" value="When"><input id="o1" value="This week, Next week" style="margin-top:8px"><p class="hint">Outcomes, separated by commas</p></div><div class="full row"><button class="primary" style="flex:1 1 200px" type="submit">Create event</button><button type="button" id="cancelnew">Cancel</button></div></form>':'';
+  if(!e){$('title').textContent='Office Bet Board';$('board').innerHTML='<p class="empty">'+(loaded?'No events yet.':'Loading the board…')+'</p>';$('ledger').innerHTML='';$('settle').innerHTML='';$('picks').innerHTML='';$('slip').style.display='none';return}
+  $('slip').style.display='';
+  $('title').innerHTML=esc(e.name)+(ADMIN?'<span class="org">Organizer view</span>':'');
+  $('board').innerHTML=e.markets.map(m=>{const p=pools(e,m),t=p.reduce((a,c)=>a+c,0),cnt=m.opts.map((_,i)=>e.bets.filter(b=>b.m===m.id&&b.o===i).length);
+    const res=ADMIN?'<select data-win="'+esc(m.id)+'" aria-label="Result"><option value="">Result: not decided</option>'+m.opts.map((o,i)=>'<option value="'+i+'"'+(m.win===i?' selected':'')+'>Won: '+esc(o)+'</option>').join('')+'</select>':'<div class="tot">'+(m.win==null?'Result not decided yet':'Result: '+esc(m.opts[m.win]))+'</div>';
+    return '<div class="mkt"><div class="mhead"><div><h2>'+esc(m.name)+'</h2><div class="tot">'+fmt(t)+' in the pot</div></div>'+res+'</div><div class="tiles">'+
+    m.opts.map((o,i)=>{const share=t?p[i]/t*100:0,mult=p[i]?t/p[i]:0,state=m.win==null?'':(m.win===i?'':' lost');
+      return '<button type="button" class="tile c'+(i%4)+state+(sel.m===m.id&&sel.o===i?' pick':'')+'" data-m="'+esc(m.id)+'" data-o="'+i+'"><div class="nm">'+esc(o)+(m.win===i?'<span class="won"><b>Won</b></span>':'')+'</div><div class="pool">'+fmt(p[i])+'</div><div class="pays">'+(p[i]?'Pays '+mult.toFixed(2)+'× stake':'No bets yet')+'</div><div class="meta">'+cnt[i]+' bet'+(cnt[i]===1?'':'s')+' · '+Math.round(share)+'% of pot</div><div class="bar"><i style="width:'+share.toFixed(1)+'%"></i></div></button>'}).join('')+'</div></div>'}).join('');
+  const open=e.markets.filter(m=>m.win==null);
+  $('picks').innerHTML=open.length?open.map(m=>'<div class="g">'+esc(m.name)+'</div><div class="row">'+m.opts.map((o,i)=>'<button type="button" class="chip'+(sel.m===m.id&&sel.o===i?' on':'')+'" data-m="'+esc(m.id)+'" data-o="'+i+'"><span class="dot c'+(i%4)+'"></span>'+esc(o)+'</button>').join('')+'</div>').join(''):'<p class="empty" style="padding:0">Betting is closed. The result is in.</p>';
+  $('slipbtn').style.display=open.length?'':'none';
+  const names=[...new Set(S.events.flatMap(x=>x.bets.map(b=>b.who)))];
+  $('names').innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join('');
+  $('presets').innerHTML=[5,10,20,50].map(v=>'<button type="button" class="chip" data-amt="'+v+'">$'+v+'</button>').join('');
+  const bets=[...e.bets].sort((a,b)=>(b.ts||0)-(a.ts||0));
+  $('ledger').innerHTML=bets.length?'<table class="stack"><thead><tr><th>Who</th><th>Bet on</th><th class="n">Stake</th><th class="n">Collects if right</th>'+(ADMIN?'<th></th>':'')+'</tr></thead><tbody>'+bets.map(b=>{const m=e.markets.find(x=>x.id===b.m);return '<tr><td><b>'+esc(b.who)+'</b></td><td><span class="dot c'+(b.o%4)+'"></span>'+esc(m?m.opts[b.o]:'?')+'</td><td class="n">'+fmt(b.amt)+'</td><td class="n">'+fmt(collects(e,b))+'</td>'+(ADMIN?'<td class="n"><button type="button" class="ghost" data-del="'+esc(b.id)+'">Remove</button></td>':'')+'</tr>'}).join('')+'</tbody></table><p class="hint">"Collects if right" changes as more bets come in.</p>':'<p class="empty">No bets yet. Be the first.</p>';
+  const settled=e.markets.filter(m=>m.win!=null);
+  if(!settled.length){$('settle').innerHTML='<p class="empty" style="padding-top:0">Once the result is in, this shows what everyone pays Abe and what Abe pays each winner.</p>'}
+  else{$('settle').innerHTML=settled.map(m=>{const bs=e.bets.filter(b=>b.m===m.id),p=pools(e,m),t=p.reduce((x,c)=>x+c,0),pw=p[m.win],owe={},per={};bs.forEach(b=>{owe[b.who]=(owe[b.who]||0)+b.amt;const amt=pw?(b.o===m.win?b.amt*t/pw:0):b.amt;if(amt>0)per[b.who]=(per[b.who]||0)+amt});const rows=(o,cls)=>'<div class="net">'+Object.entries(o).sort((x,y)=>y[1]-x[1]).map(([k,v])=>'<div><span>'+esc(k)+'</span><span class="'+cls+'">'+fmt(v)+'</span></div>').join('')+'</div>';return '<h3 style="font-size:16px;margin:0 0 8px">1. Everyone pays Abe their bet</h3>'+rows(owe,'')+'<p class="hint" style="margin:6px 0 16px">Total: '+fmt(t)+'</p><h3 style="font-size:16px;margin:0 0 8px">2. Abe pays out</h3>'+(pw?'':'<p class="hint" style="margin:0 0 8px">Nobody picked '+esc(m.opts[m.win])+', so everyone gets their bet back.</p>')+rows(per,'pos')}).join('')}
+  preview();
+}
+function preview(){const e=ev();if(!e)return;const a=parseFloat($('amt').value),w=$('who').value.trim()||'You';
+  const m=e.markets.find(x=>x.id===sel.m);
+  if(!m||!(a>0)){$('preview').textContent=m?'Enter an amount.':'Pick an outcome below or tap one on the board.';return}
+  const p=pools(e,m),t=p.reduce((x,c)=>x+c,0)+a,c=a*t/(p[sel.o]+a);
+  $('preview').innerHTML='If <b>'+esc(m.opts[sel.o])+'</b> wins, '+esc(w)+' collects <b>'+fmt(c)+'</b> (profit '+fmt(c-a)+') at today\'s pot.'}
+
+document.addEventListener('click',x=>{const t=x.target.closest('button');if(!t)return;const e=ev();
+  if(t.dataset.ev){cur=t.dataset.ev;sel={m:null,o:null};confirmDel=false;render();return}
+  if(t.id==='addev'){showNew=!showNew;render();if(showNew)$('nn').focus();return}
+  if(t.id==='cancelnew'){showNew=false;render();return}
+  if(t.id==='delev'){if(!confirmDel){confirmDel=true;render();return}confirmDel=false;admin('deleteEvent',{ev:e.id},'Event deleted.');return}
+  if(t.dataset.m){if(e.markets.find(m=>m.id===t.dataset.m).win!=null)return;sel={m:t.dataset.m,o:+t.dataset.o};render();if(t.classList.contains('tile'))$('who').focus();return}
+  if(t.dataset.amt){$('amt').value=t.dataset.amt;preview();return}
+  if(t.dataset.del){admin('removeBet',{ev:e.id,bet:t.dataset.del},'Bet removed.');return}
+});
+document.addEventListener('change',x=>{const s=x.target;if(s.dataset&&s.dataset.win){admin('setWin',{ev:ev().id,m:s.dataset.win,win:s.value===''?null:+s.value},s.value===''?'Result cleared.':'Result set.')}});
+$('amt').addEventListener('input',preview);$('who').addEventListener('input',preview);
+$('slip').addEventListener('submit',x=>{x.preventDefault();if(busy)return;const e=ev();if(!e)return;const who=$('who').value.trim(),a=Math.round(parseFloat($('amt').value)*100)/100;
+  if(!who){toast('Add your name first.');$('who').focus();return}if(!(a>0)){toast('Add an amount.');$('amt').focus();return}if(!sel.m){toast('Pick what you\'re betting on.');return}
+  const label=e.markets.find(m=>m.id===sel.m).opts[sel.o];busy=true;$('slipbtn').disabled=true;$('slipbtn').textContent='Placing bet…';
+  try{localStorage.setItem('betName',who)}catch(z){}
+  run('placeBet',e.id,who,a,sel.m,sel.o).then(s=>{S=s;sel={m:null,o:null};$('amt').value='';render();toast('You\'re in: '+fmt(a)+' on '+label+'.')})
+    .catch(err=>toast(errMsg(err))).finally(()=>{busy=false;$('slipbtn').disabled=false;$('slipbtn').textContent='Place bet'})});
+document.addEventListener('submit',x=>{if(x.target.id!=='newf')return;x.preventDefault();const name=$('nn').value.trim();if(!name)return;
+  const opts=$('o1').value.split(',').map(s=>s.trim()).filter(Boolean);showNew=false;
+  admin('addEvent',{name,markets:[{name:$('q1').value.trim()||'Outcome',opts}]},'Event created.')});
+try{$('who').value=localStorage.getItem('betName')||''}catch(z){}
+render();
+const load=()=>run('getBoard').then(s=>{loaded=true;if(JSON.stringify(s)!==JSON.stringify(S)){S=s;render()}});
+load().catch(()=>{$('board').innerHTML='<p class="empty">Couldn\'t load the board. Refresh to try again.</p>'});
+setInterval(()=>{if(busy||document.hidden)return;load().catch(()=>{})},8000);
+}</script>
+</body></html>
